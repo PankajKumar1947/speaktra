@@ -11,7 +11,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Input, Button } from "../../components";
+import { Input, Button, Logo } from "../../components";
 import Theme from "../../constants/theme";
 import { useLogin } from "@repo/query";
 import { LoginBody, LoginSchema } from "@repo/schema";
@@ -84,9 +84,7 @@ export default function LoginScreen() {
       >
         {/* Logo */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoText}>S</Text>
-          </View>
+          <Logo variant="mark" width={72} style={styles.logoMark} />
           <Text style={styles.appName}>Speaktra</Text>
           <Text style={styles.tagline}>Master English Speaking</Text>
         </View>
@@ -183,27 +181,15 @@ const styles = StyleSheet.create({
   scrollContent: {
     flexGrow: 1,
     paddingHorizontal: Theme.spacing.base,
-    paddingVertical: Theme.spacing["4xl"],
+    paddingVertical: Theme.spacing["xl"],
     justifyContent: "center",
   },
   logoContainer: {
     alignItems: "center",
     marginBottom: Theme.spacing["3xl"],
   },
-  logoCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Theme.colors.textInverse,
-    justifyContent: "center",
-    alignItems: "center",
-    ...Theme.shadows.lg,
+  logoMark: {
     marginBottom: Theme.spacing.md,
-  },
-  logoText: {
-    fontSize: 40,
-    fontWeight: Theme.typography.fontWeight.bold,
-    color: Theme.colors.primary,
   },
   appName: {
     fontSize: Theme.typography.fontSize["2xl"],

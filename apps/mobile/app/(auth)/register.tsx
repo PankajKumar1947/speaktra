@@ -1,4 +1,3 @@
-import React from "react";
 import {
   View,
   Text,
@@ -11,7 +10,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { LinearGradient } from "expo-linear-gradient";
 import { useForm, FormProvider } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Input, Button } from "../../components";
+import { Input, Button, Logo } from "../../components";
 import Theme from "../../constants/theme";
 import { useRegister } from "@repo/query";
 import { RegisterBody, RegisterSchema } from "@repo/schema";
@@ -63,9 +62,7 @@ export default function RegisterScreen() {
       >
         {/* Logo */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoText}>S</Text>
-          </View>
+          <Logo variant="mark" width={72} style={styles.logoMark} />
           <Text style={styles.appName}>Speaktra</Text>
           <Text style={styles.tagline}>Master English Speaking</Text>
         </View>
@@ -168,20 +165,8 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: Theme.spacing["3xl"],
   },
-  logoCircle: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
-    backgroundColor: Theme.colors.textInverse,
-    justifyContent: "center",
-    alignItems: "center",
-    ...Theme.shadows.lg,
+  logoMark: {
     marginBottom: Theme.spacing.md,
-  },
-  logoText: {
-    fontSize: 40,
-    fontWeight: Theme.typography.fontWeight.bold,
-    color: Theme.colors.primary,
   },
   appName: {
     fontSize: Theme.typography.fontSize["2xl"],
