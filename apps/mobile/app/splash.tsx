@@ -9,6 +9,7 @@ import {
 import { useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import Theme from "../constants/theme";
+import Logo from "../components/Logo";
 
 /**
  * Splash Screen
@@ -60,11 +61,9 @@ export default function SplashScreen() {
           },
         ]}
       >
-        {/* Logo placeholder - replace with actual logo image */}
+        {/* Speaktra wordmark */}
         <View style={styles.logoContainer}>
-          <View style={styles.logoCircle}>
-            <Text style={styles.logoText}>S</Text>
-          </View>
+          <Logo width={220} variant="on-dark" />
         </View>
 
         {/* Tagline */}
@@ -91,21 +90,7 @@ const styles = StyleSheet.create({
     gap: Theme.spacing.md,
   },
   logoContainer: {
-    marginBottom: Theme.spacing.xl,
-  },
-  logoCircle: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: Theme.colors.textInverse,
-    justifyContent: "center",
-    alignItems: "center",
-    ...Theme.shadows.lg,
-  },
-  logoText: {
-    fontSize: 48,
-    fontWeight: Theme.typography.fontWeight.bold,
-    color: Theme.colors.primary,
+    marginBottom: Theme.spacing["2xl"],
   },
   tagline: {
     fontSize: Theme.typography.fontSize.xl,

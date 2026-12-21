@@ -4,55 +4,66 @@
  * Following 8pt grid system with mobile-first approach
  */
 
+/**
+ * Palette synced with the web app theme (apps/web/app/globals.css).
+ * Web OKLCH tokens converted to sRGB hex for React Native.
+ */
 export const Colors = {
-  // Primary palette - Professional blues and purples
-  primary: "#6366F1", // Indigo
-  primaryDark: "#4F46E5",
-  primaryLight: "#818CF8",
+  // Primary palette - Sky blue (web --primary / --brand-primary)
+  primary: "#0084D1", // sky-600
+  primaryDark: "#006FBA",
+  primaryLight: "#58B0EF",
 
-  // Secondary palette
-  secondary: "#8B5CF6", // Purple
-  secondaryDark: "#7C3AED",
-  secondaryLight: "#A78BFA",
+  // Secondary palette - Brand orange (web --secondary / --brand-secondary)
+  secondary: "#F07000", // orange-500
+  secondaryDark: "#D25400",
+  secondaryLight: "#FF8904", // orange-400
 
-  // Accent
-  accent: "#EC4899", // Pink
-  accentLight: "#F9A8D4",
+  // Accent - Brand navy (web --brand-heading)
+  accent: "#073753",
+  accentLight: "#4B87B1",
 
-  // Neutrals
-  background: "#FFFFFF",
-  backgroundSecondary: "#F9FAFB",
-  backgroundTertiary: "#F3F4F6",
+  // Neutrals (web --background / --surface-alt / --muted)
+  background: "#F7FBFD",
+  backgroundSecondary: "#EEF8FF", // surface-alt
+  backgroundTertiary: "#F5F5F5", // muted
 
-  // Dark mode
-  backgroundDark: "#111827",
-  backgroundDarkSecondary: "#1F2937",
+  // Dark mode (web .dark tokens)
+  backgroundDark: "#03121D",
+  backgroundDarkSecondary: "#0F1D28",
 
   // Text
-  textPrimary: "#111827",
-  textSecondary: "#6B7280",
-  textTertiary: "#9CA3AF",
-  textInverse: "#FFFFFF",
+  textPrimary: "#0A0A0A", // foreground
+  textSecondary: "#4A5565", // muted-foreground
+  textTertiary: "#7C8891",
+  textInverse: "#FAFAFA", // primary-foreground
 
   // Borders
-  border: "#E5E7EB",
-  borderLight: "#F3F4F6",
-  borderDark: "#D1D5DB",
+  border: "#E5E5E5",
+  borderLight: "#F5F5F5",
+  borderDark: "#CECECE",
 
   // Status colors
-  success: "#10B981",
-  error: "#EF4444",
-  warning: "#F59E0B",
-  info: "#3B82F6",
+  success: "#00BC7D", // emerald
+  error: "#E7000B", // destructive
+  warning: "#FE9A00", // amber
+  info: "#0084D1", // primary
 
   // Overlay
   overlay: "rgba(0, 0, 0, 0.5)",
   overlayLight: "rgba(0, 0, 0, 0.3)",
 
+  // Brand tokens (web --brand-* / --surface-alt)
+  brandHeading: "#073753",
+  brandPrimary: "#0084D1",
+  brandSecondary: "#F07000",
+  surfaceAlt: "#EEF8FF",
+  card: "#FBFDFE",
+
   // Gradients
-  gradientPrimary: ["#6366F1", "#8B5CF6"],
-  gradientSecondary: ["#EC4899", "#8B5CF6"],
-  gradientAccent: ["#F59E0B", "#EC4899"],
+  gradientPrimary: ["#0084D1", "#58B0EF"],
+  gradientSecondary: ["#F07000", "#FF8904"],
+  gradientAccent: ["#073753", "#0084D1"],
 } as const;
 
 export const Typography = {
@@ -121,10 +132,10 @@ export const Spacing = {
 
 export const BorderRadius = {
   none: 0,
-  sm: 4,
-  md: 8,
-  lg: 12, // Card radius from spec
-  xl: 16,
+  sm: 10, // web --radius-sm (0.875rem - 4px)
+  md: 12, // web --radius-md
+  lg: 14, // web --radius-lg (0.875rem)
+  xl: 18,
   "2xl": 24,
   full: 9999,
 } as const;
@@ -162,13 +173,13 @@ export const ComponentStyles = {
       secondary: 44,
       small: 36,
     },
-    borderRadius: BorderRadius.lg,
+    borderRadius: BorderRadius.lg, // 14px web radius token
     disabledOpacity: 0.4, // 40% from spec
   },
 
   // Card styles from spec
   card: {
-    borderRadius: BorderRadius.lg, // 12px from spec
+    borderRadius: BorderRadius.lg, // 14px web radius token
     padding: Spacing.base,
     shadow: Shadows.sm,
   },
