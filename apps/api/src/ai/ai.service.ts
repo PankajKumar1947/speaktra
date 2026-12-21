@@ -75,20 +75,28 @@ export class AIService {
       this.configService.get<string>('AI_API_KEY') ||
       this.configService.get<string>('GEMINI_API_KEY') ||
       '';
-    if (!this.apiKey) {
-      throw new Error('AI_API_KEY (or GEMINI_API_KEY) is not configured');
-    }
 
     this.baseUrl = (
       this.configService.get<string>('AI_BASE_URL') || DEFAULT_BASE_URL
     ).replace(/\/+$/, '');
     this.defaultModel =
       this.configService.get<string>('AI_MODEL') || DEFAULT_MODEL;
+
+    if (!this.apiKey) {
+      // Do not fail boot: the rest of the API must stay available even when
+      // AI generation is not configured yet.
+      this.logger.warn(
+        'AI_API_KEY (or GEMINI_API_KEY) is not configured; AI generation will fail until it is set',
+      );
+    }
   }
 
   private async requestCompletion(
     body: Record<string, unknown>,
   ): Promise<ChatCompletionResponse> {
+    if (!this.apiKey) {
+      throw new Error('AI_API_KEY (or GEMINI_API_KEY) is not configured');
+    }
     const response = await fetch(`${this.baseUrl}/chat/completions`, {
       method: 'POST',
       headers: {
