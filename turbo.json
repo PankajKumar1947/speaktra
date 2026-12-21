@@ -24,8 +24,7 @@
         "API_URL",
         "EXPO_PUBLIC_API_URL",
         "API_SERVER",
-        "ENABLE_BULLMQ",
-        "UPSTASH_REDIS_URL"
+        "INNGEST_DEV"
       ]
     }
   }
