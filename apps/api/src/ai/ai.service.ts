@@ -130,19 +130,20 @@ export class AIService {
 
   // Structured JSON completion helper
   async completeJson(completeJSONDto: CompleteJSONDto): Promise<unknown> {
-    const messages: PromptTemplate[] = [
-      {
-        role: 'system',
-        content: completeJSONDto.systemPrompt,
-      },
-    ];
+    // Gemini's OpenAI-compatible endpoint drops a lone `system` message
+    // (it becomes systemInstruction with no contents) and then fails with
+    // "GenerateContentRequest.contents: contents is not specified".
+    // Lesson generation passes only a system prompt, so fold it into a
+    // user message when there is no explicit user prompt.
+    const buildMessages = (systemContent: string): PromptTemplate[] =>
+      completeJSONDto.userPrompt
+        ? [
+            { role: 'system', content: systemContent },
+            { role: 'user', content: completeJSONDto.userPrompt },
+          ]
+        : [{ role: 'user', content: systemContent }];
 
-    if (completeJSONDto.userPrompt) {
-      messages.push({
-        role: 'user',
-        content: completeJSONDto.userPrompt,
-      });
-    }
+    const messages = buildMessages(completeJSONDto.systemPrompt);
 
     const baseBody: Record<string, unknown> = {
       model: completeJSONDto.model || this.defaultModel,
@@ -178,13 +179,9 @@ export class AIService {
         );
         response = await this.requestCompletion({
           ...baseBody,
-          messages: [
-            {
-              role: 'system',
-              content: `${completeJSONDto.systemPrompt}\n\nRespond ONLY with a JSON object matching this JSON Schema:\n${JSON.stringify(schema)}`,
-            },
-            ...messages.slice(1),
-          ],
+          messages: buildMessages(
+            `${completeJSONDto.systemPrompt}\n\nRespond ONLY with a JSON object matching this JSON Schema:\n${JSON.stringify(schema)}`,
+          ),
           response_format: { type: 'json_object' },
         });
       }
