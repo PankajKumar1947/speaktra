@@ -109,6 +109,24 @@ export class DailyLessonService {
       dto.words.map((w) => [w.word.trim().toLowerCase(), w.difficulty]),
     );
 
+    // Defense in depth: never persist a vocabulary without a meaning.
+    // Throwing fails the Inngest step so it retries instead of saving
+    // bare { word, difficulty } documents.
+    const incomplete = parsed.data.vocabularies.filter(
+      (v) =>
+        !(
+          v.noun?.meaning ||
+          v.verb?.meaning ||
+          v.adjective?.meaning ||
+          v.adverb?.meaning
+        ),
+    );
+    if (incomplete.length > 0) {
+      throw new Error(
+        `AI returned ${incomplete.length} vocabularies without any word form/meaning for ${dto.domain} (${dto.level}); refusing to save empty vocabularies`,
+      );
+    }
+
     return parsed.data.vocabularies.flatMap((v) => {
       const word = v.word.trim();
       const difficulty = difficultyByWord.get(word.toLowerCase());
