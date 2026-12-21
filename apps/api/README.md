@@ -19,8 +19,9 @@ Copy the required variables into `apps/api/.env`:
 - `JWT_SECRET` — secret used to sign access/refresh tokens
 - `PORT` — local server port (defaults to `5000`)
 - `API_SERVER` — public base URL used in the Swagger docs
-- `MISTRAL_API_KEY` — Mistral API key
-- `MISTRAL_MODEL` — optional Mistral model override
+- `AI_API_KEY` — Gemini API key (free tier from AI Studio)
+- `AI_MODEL` — optional model override (default `gemini-3.5-flash-lite`)
+- `AI_BASE_URL` — optional OpenAI-compatible base URL override
 - `CONTENT_REPO_OWNER`, `CONTENT_REPO_NAME`, `CONTENT_REPO_REF`, `CONTENT_CDN_BASE_URL` — content repository served through jsDelivr
 - `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY` — Inngest cloud keys (production)
 - `INNGEST_DEV` — set only for local development with the Inngest Dev Server

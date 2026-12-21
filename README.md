@@ -12,11 +12,11 @@ API, and shared packages.
 
 ### Apps
 
-| App        | Path          | Description                                                       |
-| ---------- | ------------- | ----------------------------------------------------------------- |
-| **web**    | `apps/web`    | Next.js 16 (React 19, Tailwind CSS 4) frontend.                   |
-| **mobile** | `apps/mobile` | Expo / React Native app using Expo Router.                        |
-| **api**    | `apps/api`    | NestJS 11 REST API with MongoDB, Swagger, Mistral AI and Inngest. |
+| App        | Path          | Description                                                      |
+| ---------- | ------------- | ---------------------------------------------------------------- |
+| **web**    | `apps/web`    | Next.js 16 (React 19, Tailwind CSS 4) frontend.                  |
+| **mobile** | `apps/mobile` | Expo / React Native app using Expo Router.                       |
+| **api**    | `apps/api`    | NestJS 11 REST API with MongoDB, Swagger, Gemini AI and Inngest. |
 
 ### Packages
 
@@ -34,7 +34,7 @@ API, and shared packages.
 - **Web:** Next.js, React, Tailwind CSS
 - **Mobile:** Expo, React Native, Expo Router
 - **API:** NestJS, Mongoose/MongoDB, JWT auth, Zod + Swagger
-- **AI:** Mistral AI (Mistral API)
+- **AI:** Google Gemini via OpenAI-compatible endpoint (free tier)
 - **Background workflows:** Inngest (daily lesson generation + 4 AM IST scheduler)
 - **Content:** Word banks and lesson source content live in the
   [`speaktra-content`](https://github.com/PankajKumar1947/speaktra-content) repo
@@ -49,7 +49,7 @@ API, and shared packages.
 - Node.js 18+
 - Yarn 1.22 (`packageManager` is pinned in `package.json`)
 - MongoDB (Atlas or local) for the API
-- A Mistral API key (for AI lesson generation)
+- A Gemini API key (free tier from Google AI Studio, for AI lesson generation)
 - Optional: an Inngest account for deployed workflows
 
 ### Installation
@@ -64,19 +64,20 @@ yarn install
 
 Create `apps/api/.env`:
 
-| Variable               | Required   | Description                                                       |
-| ---------------------- | ---------- | ----------------------------------------------------------------- |
-| `MONGODB_URI`          | yes        | MongoDB connection string.                                        |
-| `JWT_SECRET`           | yes        | Secret used to sign access/refresh tokens.                        |
-| `MISTRAL_API_KEY`      | yes        | Mistral API key.                                                  |
-| `MISTRAL_MODEL`        | no         | Model override (defaults to `open-mistral-7b`).                   |
-| `API_SERVER`           | yes        | Public base URL used by Swagger (e.g. `http://localhost:5001`).   |
-| `PORT`                 | no         | API port (defaults to `5000`; the local example uses `5001`).     |
-| `CONTENT_CDN_BASE_URL` | yes        | Content CDN base, e.g. `https://cdn.jsdelivr.net/gh`.             |
-| `CONTENT_REPO_OWNER`   | yes        | GitHub owner of the content repo.                                 |
-| `CONTENT_REPO_NAME`    | yes        | GitHub repo name of the content repo.                             |
-| `CONTENT_REPO_REF`     | yes        | Branch/tag ref of the content repo.                               |
-| `INNGEST_DEV`          | local only | Set for local Inngest Dev Server usage; do not set in production. |
+| Variable               | Required    | Description                                                       |
+| ---------------------- | ----------- | ----------------------------------------------------------------- |
+| `MONGODB_URI`          | yes         | MongoDB connection string.                                        |
+| `JWT_SECRET`           | yes         | Secret used to sign access/refresh tokens.                        |
+| `AI_API_KEY`           | yes         | Gemini API key (free tier from Google AI Studio).                 |
+| `AI_MODEL`             | recommended | Model id (default `gemini-3.5-flash-lite`).                       |
+| `AI_BASE_URL`          | no          | OpenAI-compatible base URL (defaults to Gemini).                  |
+| `API_SERVER`           | yes         | Public base URL used by Swagger (e.g. `http://localhost:5001`).   |
+| `PORT`                 | no          | API port (defaults to `5000`; the local example uses `5001`).     |
+| `CONTENT_CDN_BASE_URL` | yes         | Content CDN base, e.g. `https://cdn.jsdelivr.net/gh`.             |
+| `CONTENT_REPO_OWNER`   | yes         | GitHub owner of the content repo.                                 |
+| `CONTENT_REPO_NAME`    | yes         | GitHub repo name of the content repo.                             |
+| `CONTENT_REPO_REF`     | yes         | Branch/tag ref of the content repo.                               |
+| `INNGEST_DEV`          | local only  | Set for local Inngest Dev Server usage; do not set in production. |
 
 Create `apps/web/.env` (or `.env.local`):
 
