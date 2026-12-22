@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import {
   dailyLessonQueries,
   getDailyLessonArticles,
+  getDailyLessonCompletion,
   getDailyLessonForUser,
   getDailyLessonSentences,
   getDailyLessonVocabularies,
@@ -23,6 +24,14 @@ export const useDailyLessonForUser = (
       }
       return failureCount < 2;
     },
+  });
+};
+
+export const useDailyLessonCompletion = (dailyLessonId: string) => {
+  return useQuery({
+    queryKey: [...dailyLessonQueries.getCompletion.key, dailyLessonId],
+    queryFn: () => getDailyLessonCompletion(dailyLessonId),
+    enabled: !!dailyLessonId,
   });
 };
 

@@ -7,6 +7,9 @@ import {
   Vocabulary,
   Domain,
   Level,
+  DailyLessonCompletion,
+  LessonModule,
+  SetLessonModuleCompletion,
 } from "@repo/schema";
 import { apiClient } from "../../services/axios";
 
@@ -42,6 +45,27 @@ export const getDailyLessonArticles = async (
 ): Promise<Article[]> => {
   const response = await apiClient.get(
     dailyLessonQueries.getArticles.endpoint(dailyLessonId),
+  );
+  return response.data;
+};
+
+export const getDailyLessonCompletion = async (
+  dailyLessonId: string,
+): Promise<DailyLessonCompletion> => {
+  const response = await apiClient.get(
+    dailyLessonQueries.getCompletion.endpoint(dailyLessonId),
+  );
+  return response.data;
+};
+
+export const setDailyLessonModuleCompletion = async (
+  dailyLessonId: string,
+  module: LessonModule,
+  data: SetLessonModuleCompletion,
+): Promise<DailyLessonCompletion> => {
+  const response = await apiClient.patch(
+    dailyLessonQueries.setModuleCompletion.endpoint(dailyLessonId, module),
+    data,
   );
   return response.data;
 };

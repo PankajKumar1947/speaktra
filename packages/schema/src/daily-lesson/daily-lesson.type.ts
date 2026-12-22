@@ -3,8 +3,28 @@ import { Difficulty, Level } from "../common";
 import { Domain } from "../domain";
 import {
   CreateDailyLessonSchema,
+  DailyLessonCompletionSchema,
+  ModuleCompletionSchema,
+  SetLessonModuleCompletionSchema,
   UpdateDailyLessonSchema,
+  LessonModule,
 } from "./daily-lesson.schema";
+
+export { LessonModule };
+
+export type ModuleCompletion = Omit<
+  z.infer<typeof ModuleCompletionSchema>,
+  "completedAt"
+> & { completedAt?: Date | string | null };
+
+export type DailyLessonCompletion = Omit<
+  z.infer<typeof DailyLessonCompletionSchema>,
+  "modules"
+> & { modules: Record<LessonModule, ModuleCompletion> };
+
+export type SetLessonModuleCompletion = z.infer<
+  typeof SetLessonModuleCompletionSchema
+>;
 
 export type DailyLesson = {
   _id: string;
@@ -15,6 +35,7 @@ export type DailyLesson = {
   vocabularies: string[];
   sentences: string[];
   articles: string[];
+  completion?: DailyLessonCompletion;
   createdAt: Date;
   updatedAt: Date;
 };

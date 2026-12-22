@@ -26,4 +26,14 @@ export const dailyLessonQueries = {
     endpoint: (dailyLessonId: string) =>
       `/daily-lesson/${dailyLessonId}/articles`,
   },
+  getCompletion: {
+    key: ["daily-lesson-completion"],
+    endpoint: (dailyLessonId: string) =>
+      `/daily-lesson/${dailyLessonId}/completion`,
+  },
+  setModuleCompletion: {
+    key: ["setDailyLessonModuleCompletion"],
+    endpoint: (dailyLessonId: string, module: string) =>
+      `/daily-lesson/${dailyLessonId}/modules/${module}/completion`,
+  },
 };
