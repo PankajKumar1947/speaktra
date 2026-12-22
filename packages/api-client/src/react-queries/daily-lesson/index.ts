@@ -26,6 +26,10 @@ export const dailyLessonQueries = {
     endpoint: (dailyLessonId: string) =>
       `/daily-lesson/${dailyLessonId}/articles`,
   },
+  getCompletionHistory: {
+    key: ["daily-lesson-completion-history"],
+    endpoint: "/daily-lesson/user/completion-history",
+  },
   getCompletion: {
     key: ["daily-lesson-completion"],
     endpoint: (dailyLessonId: string) =>

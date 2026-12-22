@@ -8,6 +8,7 @@ import {
   Domain,
   Level,
   DailyLessonCompletion,
+  LessonCompletionHistory,
   LessonModule,
   SetLessonModuleCompletion,
 } from "@repo/schema";
@@ -48,6 +49,14 @@ export const getDailyLessonArticles = async (
   );
   return response.data;
 };
+
+export const getDailyLessonCompletionHistory =
+  async (): Promise<LessonCompletionHistory> => {
+    const response = await apiClient.get(
+      dailyLessonQueries.getCompletionHistory.endpoint,
+    );
+    return response.data;
+  };
 
 export const getDailyLessonCompletion = async (
   dailyLessonId: string,

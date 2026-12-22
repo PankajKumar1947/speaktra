@@ -42,6 +42,9 @@ export const useSetDailyLessonModuleCompletion = () => {
           variables.dailyLessonId,
         ],
       });
+      void queryClient.invalidateQueries({
+        queryKey: dailyLessonQueries.getCompletionHistory.key,
+      });
     },
   });
 };

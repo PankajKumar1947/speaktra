@@ -26,6 +26,33 @@ export type SetLessonModuleCompletion = z.infer<
   typeof SetLessonModuleCompletionSchema
 >;
 
+export type CompletionTimeliness = "on-time" | "late";
+
+export type LessonHistoryEntry = Omit<DailyLessonCompletion, "modules"> & {
+  sequenceNumber: number;
+  domain: Domain;
+  level: Level;
+  theme?: string;
+  lessonDate: Date | string | null;
+  lastCompletedAt: Date | string | null;
+  timeliness: CompletionTimeliness | null;
+  modules: Record<LessonModule, ModuleCompletion>;
+  contentCounts: {
+    vocabularies: number;
+    sentences: number;
+    articles: number;
+  };
+};
+
+export type LessonCompletionHistory = {
+  stats: {
+    lessonsStarted: number;
+    lessonsCompleted: number;
+    modulesCompleted: number;
+  };
+  history: LessonHistoryEntry[];
+};
+
 export type DailyLesson = {
   _id: string;
   sequenceNumber: number;

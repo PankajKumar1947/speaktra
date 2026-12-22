@@ -3,6 +3,7 @@ import {
   dailyLessonQueries,
   getDailyLessonArticles,
   getDailyLessonCompletion,
+  getDailyLessonCompletionHistory,
   getDailyLessonForUser,
   getDailyLessonSentences,
   getDailyLessonVocabularies,
@@ -32,6 +33,13 @@ export const useDailyLessonCompletion = (dailyLessonId: string) => {
     queryKey: [...dailyLessonQueries.getCompletion.key, dailyLessonId],
     queryFn: () => getDailyLessonCompletion(dailyLessonId),
     enabled: !!dailyLessonId,
+  });
+};
+
+export const useDailyLessonCompletionHistory = () => {
+  return useQuery({
+    queryKey: dailyLessonQueries.getCompletionHistory.key,
+    queryFn: () => getDailyLessonCompletionHistory(),
   });
 };
 
