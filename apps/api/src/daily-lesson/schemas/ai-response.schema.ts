@@ -5,9 +5,30 @@ import {
   CreateArticleSchema,
 } from '@repo/schema';
 
+const AIWordFormSchema = z.object({
+  meaning: z.string().describe('The meaning of the word in this form'),
+  example: z
+    .string()
+    .optional()
+    .describe('Example sentence using this word form'),
+});
+
+const AIVocabItemSchema = CreateVocabularySchema.omit({ domain: true });
+
+// Every AI-generated vocabulary MUST carry at least one word form
+// (noun/verb/adjective/adverb) with a meaning. Without this union the
+// model returns bare { word, difficulty } objects, which pass validation
+// and get saved as empty rows.
+const AIVocabWithFormSchema = z.union([
+  AIVocabItemSchema.extend({ noun: AIWordFormSchema }),
+  AIVocabItemSchema.extend({ verb: AIWordFormSchema }),
+  AIVocabItemSchema.extend({ adjective: AIWordFormSchema }),
+  AIVocabItemSchema.extend({ adverb: AIWordFormSchema }),
+]);
+
 // Response schemas matching AI JSON output
 export const AIGenerateVocabResponseSchema = z.object({
-  vocabularies: z.array(CreateVocabularySchema.omit({ domain: true })),
+  vocabularies: z.array(AIVocabWithFormSchema),
 });
 
 export const AIGenerateSentenceResponseSchema = z.object({

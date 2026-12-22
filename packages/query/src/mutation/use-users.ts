@@ -6,8 +6,14 @@ import {
   completeOnboarding,
   updateMe,
   userQueries,
+  dailyLessonQueries,
 } from "@repo/api-client";
-import { CreateUser, UpdateUser, CompleteOnboarding } from "@repo/schema";
+import {
+  CreateUser,
+  UpdateUser,
+  UpdateProfile,
+  CompleteOnboarding,
+} from "@repo/schema";
 
 export const useCreateUser = () => {
   const queryClient = useQueryClient();
@@ -65,10 +71,13 @@ export const useUpdateMe = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationKey: userQueries.updateMe.key,
-    mutationFn: (data: UpdateUser) => updateMe(data),
+    mutationFn: (data: UpdateProfile) => updateMe(data),
     onSuccess: () => {
       queryClient.invalidateQueries({
         queryKey: userQueries.me.key,
+      });
+      queryClient.invalidateQueries({
+        queryKey: dailyLessonQueries.getForUser.key,
       });
     },
   });

@@ -2,6 +2,61 @@ import { z } from "zod";
 import { LevelEnum } from "../common/common.enum";
 import { DomainEnum } from "../domain/domain.schema";
 
+export enum LessonModule {
+  VOCABULARY = "vocabulary",
+  SENTENCES = "sentences",
+  READING = "reading",
+}
+
+export const LessonModuleEnum = z.nativeEnum(LessonModule);
+
+export const CompletionTimelinessEnum = z.enum(["on-time", "late"]);
+
+export const ModuleCompletionSchema = z.object({
+  completed: z.boolean(),
+  completedAt: z.date().nullable().optional(),
+  timeliness: CompletionTimelinessEnum.nullable().optional(),
+});
+
+export const DailyLessonCompletionSchema = z.object({
+  dailyLessonId: z.string(),
+  modules: z.object({
+    vocabulary: ModuleCompletionSchema,
+    sentences: ModuleCompletionSchema,
+    reading: ModuleCompletionSchema,
+  }),
+  completedModules: z.array(LessonModuleEnum),
+  isCompleted: z.boolean(),
+});
+
+export const SetLessonModuleCompletionSchema = z.object({
+  completed: z.boolean(),
+});
+
+export const LessonHistoryEntrySchema = DailyLessonCompletionSchema.extend({
+  sequenceNumber: z.number().positive(),
+  domain: DomainEnum,
+  level: LevelEnum,
+  theme: z.string().optional(),
+  lessonDate: z.date().nullable(),
+  lastCompletedAt: z.date().nullable(),
+  timeliness: CompletionTimelinessEnum.nullable(),
+  contentCounts: z.object({
+    vocabularies: z.number(),
+    sentences: z.number(),
+    articles: z.number(),
+  }),
+});
+
+export const LessonCompletionHistorySchema = z.object({
+  stats: z.object({
+    lessonsStarted: z.number(),
+    lessonsCompleted: z.number(),
+    modulesCompleted: z.number(),
+  }),
+  history: z.array(LessonHistoryEntrySchema),
+});
+
 export const DailyLessonSchema = z.object({
   id: z.string().describe("The unique identifier of the daily lesson"),
   sequenceNumber: z
@@ -35,6 +90,9 @@ export const DailyLessonSchema = z.object({
     )
     .optional()
     .describe("Array of article ObjectIds"),
+  completion: DailyLessonCompletionSchema.optional().describe(
+    "Per-user completion state for this lesson (present on user-facing responses)",
+  ),
   createdAt: z
     .date()
     .optional()
@@ -47,6 +105,7 @@ export const DailyLessonSchema = z.object({
 
 export const CreateDailyLessonSchema = DailyLessonSchema.omit({
   id: true,
+  completion: true,
   createdAt: true,
   updatedAt: true,
 });

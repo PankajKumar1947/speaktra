@@ -7,6 +7,7 @@ import {
   Newspaper,
   ChevronLeft,
   ChevronRight,
+  CheckCircle2,
 } from "lucide-react";
 import { PracticeModuleCard } from "./practice-module-card";
 import { Calendar } from "@/components/ui/calendar";
@@ -64,7 +65,11 @@ export function PracticeHub() {
       route: "/practice/vocabulary",
       color: "bg-primary",
       iconBg: "bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400",
-      progress: 0,
+      progress: dailyLesson?.completion?.modules?.vocabulary?.completed
+        ? 100
+        : 0,
+      completed:
+        dailyLesson?.completion?.modules?.vocabulary?.completed ?? false,
       todayCount: dailyLesson?.vocabularies?.length || 0,
     },
     {
@@ -77,7 +82,11 @@ export function PracticeHub() {
       color: "bg-secondary",
       iconBg:
         "bg-orange-100 dark:bg-orange-900/30 text-orange-600 dark:text-orange-400",
-      progress: 0,
+      progress: dailyLesson?.completion?.modules?.sentences?.completed
+        ? 100
+        : 0,
+      completed:
+        dailyLesson?.completion?.modules?.sentences?.completed ?? false,
       todayCount: dailyLesson?.sentences?.length || 0,
     },
     {
@@ -89,7 +98,8 @@ export function PracticeHub() {
       route: "/practice/reading",
       color: "bg-primary",
       iconBg: "bg-sky-100 dark:bg-sky-900/30 text-sky-600 dark:text-sky-400",
-      progress: 0,
+      progress: dailyLesson?.completion?.modules?.reading?.completed ? 100 : 0,
+      completed: dailyLesson?.completion?.modules?.reading?.completed ?? false,
       todayCount: dailyLesson?.articles?.length || 0,
     },
   ];
@@ -146,6 +156,7 @@ export function PracticeHub() {
             route={module.route}
             color={module.color}
             progress={module.progress}
+            completed={module.completed}
             itemCount={isToday ? `${module.todayCount} today` : dateLabel}
           />
         ))}
@@ -186,6 +197,16 @@ export function PracticeHub() {
               >
                 Back to today
               </Button>
+            </div>
+          )}
+
+          {dailyLesson?.completion?.isCompleted && (
+            <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 dark:border-emerald-900/40 dark:bg-emerald-900/20">
+              <CheckCircle2 className="size-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
+              <p className="text-sm text-emerald-800 dark:text-emerald-300">
+                Lesson completed — you finished all modules for{" "}
+                {isToday ? "today" : dateLabel}. Great work!
+              </p>
             </div>
           )}
 

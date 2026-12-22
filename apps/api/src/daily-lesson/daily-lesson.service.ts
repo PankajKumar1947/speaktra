@@ -5,7 +5,7 @@ import {
   Logger,
   NotFoundException,
 } from '@nestjs/common';
-import { Domain, Level } from '@repo/schema';
+import { Domain, Level, LessonModule } from '@repo/schema';
 import { AIService } from '../ai/ai.service';
 import { VocabularyService } from 'src/vocabulary/vocabulary.service';
 import { SentenceService } from 'src/sentence/sentence.service';
@@ -23,6 +23,8 @@ import {
   DailyLessonFilter,
   DailyLessonRepository,
 } from './daily-lesson.repository';
+import { LessonCompletionRepository } from './lesson-completion.repository';
+import { LessonCompletionDocument } from './entities/lesson-completion.entity';
 import { buildVocabularyPrompt } from './prompts/vocab.prompt';
 import { buildSentencePrompt } from './prompts/sentence.prompt';
 import { buildArticlePrompt } from './prompts/article.prompt';
@@ -49,6 +51,7 @@ export class DailyLessonService {
   private readonly logger = new Logger(DailyLessonService.name);
 
   constructor(
+    private readonly lessonCompletionRepository: LessonCompletionRepository,
     private readonly dailyLessonRepository: DailyLessonRepository,
     private readonly aiService: AIService,
     private readonly vocabularyService: VocabularyService,
@@ -108,6 +111,24 @@ export class DailyLessonService {
     const difficultyByWord = new Map(
       dto.words.map((w) => [w.word.trim().toLowerCase(), w.difficulty]),
     );
+
+    // Defense in depth: never persist a vocabulary without a meaning.
+    // Throwing fails the Inngest step so it retries instead of saving
+    // bare { word, difficulty } documents.
+    const incomplete = parsed.data.vocabularies.filter(
+      (v) =>
+        !(
+          v.noun?.meaning ||
+          v.verb?.meaning ||
+          v.adjective?.meaning ||
+          v.adverb?.meaning
+        ),
+    );
+    if (incomplete.length > 0) {
+      throw new Error(
+        `AI returned ${incomplete.length} vocabularies without any word form/meaning for ${dto.domain} (${dto.level}); refusing to save empty vocabularies`,
+      );
+    }
 
     return parsed.data.vocabularies.flatMap((v) => {
       const word = v.word.trim();
@@ -336,7 +357,228 @@ export class DailyLessonService {
       `Fetching daily lesson for user ${user.name} (${user.domain}/${user.level}, day ${sequenceNumber})`,
     );
 
-    return this.findBySequence(user.domain, user.level, sequenceNumber);
+    const lesson = await this.findBySequence(
+      user.domain,
+      user.level,
+      sequenceNumber,
+    );
+    return this.withCompletion(userId, lesson);
+  }
+
+  private presentModules(lesson: DailyLessonDocument): LessonModule[] {
+    const modules: LessonModule[] = [];
+    if (lesson.vocabularies?.length) modules.push(LessonModule.VOCABULARY);
+    if (lesson.sentences?.length) modules.push(LessonModule.SENTENCES);
+    if (lesson.articles?.length) modules.push(LessonModule.READING);
+    return modules;
+  }
+
+  private buildCompletion(
+    lesson: DailyLessonDocument,
+    completions: LessonCompletionDocument[],
+  ) {
+    const byModule = new Map(completions.map((c) => [c.module, c]));
+    const modules = Object.fromEntries(
+      Object.values(LessonModule).map((module) => [
+        module,
+        {
+          completed: byModule.has(module),
+          completedAt: byModule.get(module)?.createdAt ?? null,
+        },
+      ]),
+    ) as Record<LessonModule, { completed: boolean; completedAt: Date | null }>;
+
+    const present = this.presentModules(lesson);
+    const completedModules = present.filter((m) => modules[m].completed);
+
+    return {
+      dailyLessonId: lesson._id.toString(),
+      modules,
+      completedModules,
+      isCompleted:
+        present.length > 0 && completedModules.length === present.length,
+    };
+  }
+
+  async withCompletion(
+    userId: string,
+    lesson: DailyLessonDocument,
+  ): Promise<Record<string, unknown>> {
+    const completions = await this.lessonCompletionRepository.findForUserLesson(
+      userId,
+      lesson._id.toString(),
+    );
+    return {
+      ...lesson.toObject(),
+      completion: this.buildCompletion(lesson, completions),
+    };
+  }
+
+  private async assertLessonAccessible(
+    userId: string,
+    lesson: DailyLessonDocument,
+  ) {
+    const user = await this.usersService.findOne(userId);
+    if (!user || !user.domain || !user.level) {
+      throw new NotFoundException('User not found or onboarding not completed');
+    }
+    if (lesson.domain !== user.domain || lesson.level !== user.level) {
+      throw new ForbiddenException('This lesson is not part of your course');
+    }
+    const currentSequenceNumber = this.getSequenceForDate(
+      new Date(),
+      new Date(user.createdAt),
+    );
+    if (lesson.sequenceNumber > currentSequenceNumber) {
+      throw new ForbiddenException(
+        'Future daily lessons are not available yet',
+      );
+    }
+    return user;
+  }
+
+  async getLessonCompletion(userId: string, dailyLessonId: string) {
+    const lesson = await this.dailyLessonRepository.findById(dailyLessonId);
+    if (!lesson) {
+      throw new NotFoundException(
+        `Daily lesson with id "${dailyLessonId}" not found`,
+      );
+    }
+    await this.assertLessonAccessible(userId, lesson);
+    const completions = await this.lessonCompletionRepository.findForUserLesson(
+      userId,
+      dailyLessonId,
+    );
+    return this.buildCompletion(lesson, completions);
+  }
+
+  async getCompletionHistory(userId: string) {
+    const user = await this.usersService.findOne(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const completions =
+      await this.lessonCompletionRepository.findAllForUser(userId);
+
+    const byLesson = new Map<string, LessonCompletionDocument[]>();
+    const lessonById = new Map<string, DailyLessonDocument>();
+    for (const completion of completions) {
+      const lesson = completion.dailyLesson as DailyLessonDocument | null;
+      if (!lesson?._id) continue;
+      const lessonId = lesson._id.toString();
+      lessonById.set(lessonId, lesson);
+      const group = byLesson.get(lessonId) ?? [];
+      group.push(completion);
+      byLesson.set(lessonId, group);
+    }
+
+    const createdAt = new Date(user.createdAt);
+    const history = [...lessonById.values()]
+      .map((lesson) => {
+        const lessonCompletions = byLesson.get(
+          lesson._id.toString(),
+        ) as LessonCompletionDocument[];
+        const completion = this.buildCompletion(lesson, lessonCompletions);
+        const lessonDate = new Date(createdAt);
+        lessonDate.setDate(lessonDate.getDate() + lesson.sequenceNumber - 1);
+        const lastCompletedAt = lessonCompletions.reduce<Date | null>(
+          (latest, c) =>
+            !latest || c.createdAt > latest ? c.createdAt : latest,
+          null,
+        );
+        // On time = completed on (or before) the lesson's own calendar day.
+        const timelinessFor = (
+          completedAt: Date | null,
+        ): 'on-time' | 'late' | null => {
+          if (!completedAt) return null;
+          return this.toDayNumber(completedAt) <= this.toDayNumber(lessonDate)
+            ? 'on-time'
+            : 'late';
+        };
+        const modules = Object.fromEntries(
+          Object.values(LessonModule).map((module) => [
+            module,
+            {
+              ...completion.modules[module],
+              timeliness: timelinessFor(completion.modules[module].completedAt),
+            },
+          ]),
+        ) as unknown as typeof completion.modules;
+        return {
+          ...completion,
+          modules,
+          sequenceNumber: lesson.sequenceNumber,
+          domain: lesson.domain,
+          level: lesson.level,
+          theme: lesson.theme,
+          lessonDate,
+          lastCompletedAt,
+          timeliness: timelinessFor(lastCompletedAt),
+          contentCounts: {
+            vocabularies: lesson.vocabularies?.length ?? 0,
+            sentences: lesson.sentences?.length ?? 0,
+            articles: lesson.articles?.length ?? 0,
+          },
+        };
+      })
+      .sort((a, b) => b.sequenceNumber - a.sequenceNumber);
+
+    return {
+      stats: {
+        lessonsStarted: history.length,
+        lessonsCompleted: history.filter((h) => h.isCompleted).length,
+        modulesCompleted: history.reduce(
+          (total, h) => total + h.completedModules.length,
+          0,
+        ),
+      },
+      history,
+    };
+  }
+
+  async setLessonModuleCompletion(
+    userId: string,
+    dailyLessonId: string,
+    module: string,
+    completed: boolean,
+  ) {
+    if (!Object.values(LessonModule).includes(module as LessonModule)) {
+      throw new BadRequestException(
+        `Invalid module "${module}". Expected one of: ${Object.values(LessonModule).join(', ')}`,
+      );
+    }
+    const lessonModule = module as LessonModule;
+
+    const lesson = await this.dailyLessonRepository.findById(dailyLessonId);
+    if (!lesson) {
+      throw new NotFoundException(
+        `Daily lesson with id "${dailyLessonId}" not found`,
+      );
+    }
+    await this.assertLessonAccessible(userId, lesson);
+
+    if (completed && !this.presentModules(lesson).includes(lessonModule)) {
+      throw new BadRequestException(
+        `This lesson has no ${lessonModule} content to complete`,
+      );
+    }
+
+    if (completed) {
+      await this.lessonCompletionRepository.markCompleted(
+        userId,
+        dailyLessonId,
+        lessonModule,
+      );
+    } else {
+      await this.lessonCompletionRepository.markNotCompleted(
+        userId,
+        dailyLessonId,
+        lessonModule,
+      );
+    }
+
+    return this.getLessonCompletion(userId, dailyLessonId);
   }
 
   async findAll(

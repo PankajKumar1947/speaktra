@@ -34,7 +34,7 @@ API, and shared packages.
 - **Web:** Next.js, React, Tailwind CSS
 - **Mobile:** Expo, React Native, Expo Router
 - **API:** NestJS, Mongoose/MongoDB, JWT auth, Zod + Swagger
-- **AI:** Google Gemini via OpenAI-compatible endpoint (free tier)
+- **AI:** Google Gemini via the official `@google/genai` SDK (free tier)
 - **Background workflows:** Inngest (daily lesson generation + 4 AM IST scheduler)
 - **Content:** Word banks and lesson source content live in the
   [`speaktra-content`](https://github.com/PankajKumar1947/speaktra-content) repo
@@ -70,7 +70,6 @@ Create `apps/api/.env`:
 | `JWT_SECRET`           | yes         | Secret used to sign access/refresh tokens.                        |
 | `AI_API_KEY`           | yes         | Gemini API key (free tier from Google AI Studio).                 |
 | `AI_MODEL`             | recommended | Model id (default `gemini-3.5-flash-lite`).                       |
-| `AI_BASE_URL`          | no          | OpenAI-compatible base URL (defaults to Gemini).                  |
 | `API_SERVER`           | yes         | Public base URL used by Swagger (e.g. `http://localhost:5001`).   |
 | `PORT`                 | no          | API port (defaults to `5000`; the local example uses `5001`).     |
 | `CONTENT_CDN_BASE_URL` | yes         | Content CDN base, e.g. `https://cdn.jsdelivr.net/gh`.             |

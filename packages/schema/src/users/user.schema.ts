@@ -58,3 +58,17 @@ export const CompleteOnboardingSchema = z.object({
     .min(1, { message: "At least one learning goal is required" })
     .describe("The learning goals of the user"),
 });
+
+// Schema for a user editing their own profile (email/role/password excluded)
+export const UpdateProfileSchema = z.object({
+  name: z
+    .string()
+    .min(2, { message: "Name must be at least 2 characters long" })
+    .optional(),
+  domain: DomainEnum.optional().describe("The professional domain of the user"),
+  level: LevelEnum.optional().describe("The proficiency level of the user"),
+  goals: z
+    .array(GoalEnum)
+    .optional()
+    .describe("The learning goals of the user"),
+});

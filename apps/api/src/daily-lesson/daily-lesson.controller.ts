@@ -1,6 +1,7 @@
 import {
   Controller,
   Get,
+  Patch,
   Post,
   Body,
   Param,
@@ -26,6 +27,7 @@ import { Roles } from 'src/auth/roles.decorator';
 import type { AuthenticatedRequest } from 'src/auth/auth.guard';
 import { DailyLessonService } from './daily-lesson.service';
 import { TriggerDailyLessonGenerationDto } from './dto/trigger-generation.dto';
+import { SetLessonModuleCompletionDto } from './dto/set-lesson-module-completion.dto';
 
 @ApiTags('Daily Lesson')
 @Controller('daily-lesson')
@@ -69,6 +71,21 @@ export class DailyLessonController {
     return this.dailyLessonService.getDailyLessonForUser(userId, date);
   }
 
+  @Get('user/completion-history')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary:
+      "Get this user's completed-lesson history (per-module, newest first)",
+  })
+  async getCompletionHistory(@Req() req: AuthenticatedRequest) {
+    const userId = req.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+    return this.dailyLessonService.getCompletionHistory(userId);
+  }
+
   @Get('sequence')
   @UseGuards(AuthGuard)
   @ApiBearerAuth('JWT-auth')
@@ -102,10 +119,69 @@ export class DailyLessonController {
       );
     }
 
-    return this.dailyLessonService.findBySequence(
+    const lesson = await this.dailyLessonService.findBySequence(
       domain,
       level,
       sequenceNumber,
+    );
+    return this.dailyLessonService.withCompletion(userId, lesson);
+  }
+
+  @Get(':id/completion')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary: "Get this user's per-module completion for a daily lesson",
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Daily lesson document ID',
+  })
+  async getLessonCompletion(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+  ) {
+    const userId = req.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+    return this.dailyLessonService.getLessonCompletion(userId, id);
+  }
+
+  @Patch(':id/modules/:module/completion')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary:
+      'Mark/unmark a module (vocabulary | sentences | reading) of a daily lesson as completed for this user',
+  })
+  @ApiParam({
+    name: 'id',
+    type: String,
+    description: 'Daily lesson document ID',
+  })
+  @ApiParam({
+    name: 'module',
+    type: String,
+    enum: ['vocabulary', 'sentences', 'reading'],
+    description: 'Lesson module',
+  })
+  async setLessonModuleCompletion(
+    @Req() req: AuthenticatedRequest,
+    @Param('id') id: string,
+    @Param('module') module: string,
+    @Body() dto: SetLessonModuleCompletionDto,
+  ) {
+    const userId = req.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+    return this.dailyLessonService.setLessonModuleCompletion(
+      userId,
+      id,
+      module,
+      dto.completed,
     );
   }
 

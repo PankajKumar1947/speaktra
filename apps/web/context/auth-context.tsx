@@ -21,6 +21,7 @@ type AuthState = {
   isLoggedIn: boolean;
   login: (data: LoginData) => void;
   updateLoginData: (data: Partial<LoginData>) => void;
+  updateUser: (data: Partial<User>) => void;
   logout: () => void;
   isReady: boolean;
   loginData: LoginData | null;
@@ -33,6 +34,7 @@ export const AuthContext = createContext<AuthState>({
   isLoggedIn: false,
   login: () => {},
   updateLoginData: () => {},
+  updateUser: () => {},
   logout: () => {},
   isReady: false,
   loginData: null,
@@ -66,6 +68,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
     } else {
       router.replace("/domain-selection");
     }
+  };
+
+  const updateUser = (data: Partial<User>) => {
+    setUser((prev) => (prev ? { ...prev, ...data } : prev));
   };
 
   const updateLoginData = (data: Partial<LoginData>) => {
@@ -129,6 +135,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
         isLoggedIn,
         login: logIn,
         updateLoginData,
+        updateUser,
         logout: logOut,
         loginData,
         user,

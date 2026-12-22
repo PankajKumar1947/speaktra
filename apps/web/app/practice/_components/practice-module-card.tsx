@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, CheckCircle2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ProgressBar } from "@/components/common/progress-bar";
 
@@ -13,6 +13,7 @@ interface PracticeModuleCardProps {
   color?: string;
   progress?: number;
   itemCount?: string;
+  completed?: boolean;
 }
 
 export function PracticeModuleCard({
@@ -24,6 +25,7 @@ export function PracticeModuleCard({
   color = "bg-primary",
   progress = 0,
   itemCount,
+  completed = false,
 }: PracticeModuleCardProps) {
   return (
     <Link
@@ -59,6 +61,12 @@ export function PracticeModuleCard({
             <h3 className="font-bold text-lg text-brand-heading group-hover:text-brand-secondary transition-colors duration-300">
               {title}
             </h3>
+            {completed && (
+              <span className="inline-flex items-center gap-1 text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                <CheckCircle2 className="size-4" />
+                Completed
+              </span>
+            )}
             {itemCount && (
               <span className="text-sm text-muted-foreground font-medium">
                 {itemCount}

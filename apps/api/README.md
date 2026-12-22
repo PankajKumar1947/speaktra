@@ -21,7 +21,6 @@ Copy the required variables into `apps/api/.env`:
 - `API_SERVER` — public base URL used in the Swagger docs
 - `AI_API_KEY` — Gemini API key (free tier from AI Studio)
 - `AI_MODEL` — optional model override (default `gemini-3.5-flash-lite`)
-- `AI_BASE_URL` — optional OpenAI-compatible base URL override
 - `CONTENT_REPO_OWNER`, `CONTENT_REPO_NAME`, `CONTENT_REPO_REF`, `CONTENT_CDN_BASE_URL` — content repository served through jsDelivr
 - `INNGEST_SIGNING_KEY`, `INNGEST_EVENT_KEY` — Inngest cloud keys (production)
 - `INNGEST_DEV` — set only for local development with the Inngest Dev Server

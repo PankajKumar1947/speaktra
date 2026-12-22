@@ -2,9 +2,10 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import {
   createDailyLesson,
   dailyLessonQueries,
+  setDailyLessonModuleCompletion,
   triggerDailyLessonGeneration,
 } from "@repo/api-client";
-import { CreateDailyLesson, Domain, Level } from "@repo/schema";
+import { CreateDailyLesson, Domain, Level, LessonModule } from "@repo/schema";
 
 export const useCreateDailyLesson = () => {
   const queryClient = useQueryClient();
@@ -14,6 +15,35 @@ export const useCreateDailyLesson = () => {
     onSuccess: () => {
       void queryClient.invalidateQueries({
         queryKey: dailyLessonQueries.getForUser.key,
+      });
+    },
+  });
+};
+
+export const useSetDailyLessonModuleCompletion = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationKey: dailyLessonQueries.setModuleCompletion.key,
+    mutationFn: (data: {
+      dailyLessonId: string;
+      module: LessonModule;
+      completed: boolean;
+    }) =>
+      setDailyLessonModuleCompletion(data.dailyLessonId, data.module, {
+        completed: data.completed,
+      }),
+    onSuccess: (_data, variables) => {
+      void queryClient.invalidateQueries({
+        queryKey: dailyLessonQueries.getForUser.key,
+      });
+      void queryClient.invalidateQueries({
+        queryKey: [
+          ...dailyLessonQueries.getCompletion.key,
+          variables.dailyLessonId,
+        ],
+      });
+      void queryClient.invalidateQueries({
+        queryKey: dailyLessonQueries.getCompletionHistory.key,
       });
     },
   });
