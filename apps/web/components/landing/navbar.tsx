@@ -71,7 +71,7 @@ export function Navbar() {
             <ThemeToggle />
             {isLoggedIn ? (
               <>
-                <Link href="/practice">
+                <Link href="/dashboard">
                   <Button
                     variant="ghost"
                     className="text-base text-foreground-muted hover:text-brand-heading px-4 py-3"
@@ -166,7 +166,7 @@ export function Navbar() {
                 {isLoggedIn ? (
                   <>
                     <Link
-                      href="/practice"
+                      href="/dashboard"
                       className="w-full"
                       onClick={() => setIsOpen(false)}
                     >
