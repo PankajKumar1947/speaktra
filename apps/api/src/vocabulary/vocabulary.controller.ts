@@ -14,43 +14,54 @@ import { CreateVocabularyDto } from './dto/create-vocabulary.dto';
 import { UpdateVocabularyDto } from './dto/update-vocabulary.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { RolesGuard } from 'src/auth/roles.guard';
-import { ApiBearerAuth } from '@nestjs/swagger';
 import { Roles } from 'src/auth/roles.decorator';
+import {
+  ApiVocabularyController,
+  ApiCreateVocabulary,
+  ApiListVocabularies,
+  ApiListVocabulariesByDomain,
+  ApiGetVocabulary,
+  ApiUpdateVocabulary,
+  ApiDeleteVocabulary,
+} from './vocabulary.docs';
 
+@ApiVocabularyController()
 @Controller('vocabulary')
 export class VocabularyController {
   constructor(private readonly vocabularyService: VocabularyService) {}
 
+  @ApiCreateVocabulary()
   @Post()
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @ApiBearerAuth('JWT-auth')
   create(@Body() createVocabularyDto: CreateVocabularyDto) {
     return this.vocabularyService.create(createVocabularyDto);
   }
 
+  @ApiListVocabularies()
   @Get()
   findAll() {
     return this.vocabularyService.findAll();
   }
 
+  @ApiListVocabulariesByDomain()
   @Get('domain/:domain')
   findByDomain(@Param('domain') domain: string) {
     return this.vocabularyService.findByDomain(domain);
   }
 
+  @ApiGetVocabulary()
   @Get(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @ApiBearerAuth('JWT-auth')
   findOne(@Param('id') id: string) {
     return this.vocabularyService.findOne(id);
   }
 
+  @ApiUpdateVocabulary()
   @Patch(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @ApiBearerAuth('JWT-auth')
   update(
     @Param('id') id: string,
     @Body() updateVocabularyDto: UpdateVocabularyDto,
@@ -58,10 +69,10 @@ export class VocabularyController {
     return this.vocabularyService.update(id, updateVocabularyDto);
   }
 
+  @ApiDeleteVocabulary()
   @Delete(':id')
   @UseGuards(AuthGuard, RolesGuard)
   @Roles(Role.ADMIN)
-  @ApiBearerAuth('JWT-auth')
   remove(@Param('id') id: string) {
     return this.vocabularyService.remove(id);
   }
