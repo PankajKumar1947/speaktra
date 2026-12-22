@@ -10,16 +10,10 @@ import { cn } from "@/lib/utils";
 
 interface MarkCompletedButtonProps {
   module: LessonModule;
-  /** e.g. "vocabulary", "sentences", "reading" — used in copy. */
   label?: string;
   className?: string;
 }
 
-/**
- * Toggles this user's completion for one module of the currently selected
- * generated lesson. Completion state comes from `dailyLesson.completion`
- * (embedded by the API); the mutation invalidates that query on success.
- */
 export function MarkCompletedButton({
   module,
   label,

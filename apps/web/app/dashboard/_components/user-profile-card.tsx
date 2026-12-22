@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { format } from "date-fns";
 import {
   Mail,
@@ -8,11 +9,21 @@ import {
   BarChart3,
   Target,
   ShieldCheck,
+  Pencil,
 } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { LoadingState } from "@/components/common/loading-state";
 import { useAuth } from "@/context/auth-context";
+import { EditProfileForm } from "./edit-profile-form";
 
 function initials(name?: string) {
   if (!name) return "?";
@@ -31,6 +42,7 @@ function titleCase(value?: string) {
 
 export function UserProfileCard() {
   const { user, loginData, isReady } = useAuth();
+  const [isEditing, setIsEditing] = useState(false);
 
   if (!isReady) {
     return <LoadingState text="Loading your profile..." />;
@@ -84,7 +96,33 @@ export function UserProfileCard() {
           </div>
           <p className="text-sm text-muted-foreground truncate">{user.email}</p>
         </div>
+        <Button
+          variant="outline"
+          onClick={() => setIsEditing(true)}
+          className="shrink-0 gap-2 rounded-full font-bold"
+        >
+          <Pencil className="size-4" />
+          Edit profile
+        </Button>
       </div>
+
+      <Dialog open={isEditing} onOpenChange={setIsEditing}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+          <DialogHeader className="items-center text-center">
+            <DialogTitle>Edit profile</DialogTitle>
+            <DialogDescription>
+              Update your name, domain, level, and learning goals.
+            </DialogDescription>
+          </DialogHeader>
+          {isEditing && (
+            <EditProfileForm
+              user={user}
+              onSaved={() => setIsEditing(false)}
+              onCancel={() => setIsEditing(false)}
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mt-6">
         {details.map(({ icon: Icon, label, value }) => (
