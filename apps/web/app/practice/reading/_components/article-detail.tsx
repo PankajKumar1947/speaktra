@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronLeft, Clock, Calendar, CheckCircle2 } from "lucide-react";
+import { ChevronLeft, Clock, Calendar } from "lucide-react";
 import { useArticle } from "@repo/query";
-import { Button } from "@/components/ui/button";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
 import { LoadingState } from "@/components/common/loading-state";
 import { EmptyState } from "@/components/common/empty-state";
@@ -86,23 +85,6 @@ export function ArticleDetail({ id }: ArticleDetailProps) {
 
           {/* Article Content */}
           <MarkdownContent content={article.description} />
-
-          {/* Footer Actions */}
-          <div className="mt-16 pt-10 border-t border-border flex flex-col items-center gap-6 text-center">
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold">Finished reading?</h3>
-              <p className="text-muted-foreground">
-                Great job! You&apos;ve completed today&apos;s business reading.
-              </p>
-            </div>
-            <Button
-              size="lg"
-              className="rounded-full px-8 font-bold gap-2 bg-brand-secondary hover:bg-brand-secondary/90 text-white"
-            >
-              Mark as Completed
-              <CheckCircle2 className="size-5" />
-            </Button>
-          </div>
         </div>
 
         {/* Right Sidebar */}

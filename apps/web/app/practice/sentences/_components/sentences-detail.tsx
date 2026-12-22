@@ -4,6 +4,8 @@ import { SentenceList } from "./sentence-list";
 import { useDailyLessonSentences } from "@repo/query";
 import { useDailyLesson } from "@/context/daily-lesson-context";
 import { ModuleNavigator } from "@/app/practice/_components/module-navigator";
+import { MarkCompletedButton } from "@/app/practice/_components/mark-completed-button";
+import { LessonModule } from "@repo/schema";
 
 export function SentencesDetail() {
   const { dailyLesson, isLoading: isLessonLoading } = useDailyLesson();
@@ -29,6 +31,14 @@ export function SentencesDetail() {
       <div className="flex flex-col lg:flex-row gap-8 items-start">
         <div className="flex-1 min-w-0">
           <SentenceList sentences={sentences} isLoading={isLoading} />
+          {!isLoading && dailyLesson && (sentences?.length ?? 0) > 0 && (
+            <div className="mt-10 pt-8 border-t border-border flex justify-center">
+              <MarkCompletedButton
+                module={LessonModule.SENTENCES}
+                label="Sentences"
+              />
+            </div>
+          )}
         </div>
 
         {/* Right Sidebar */}
