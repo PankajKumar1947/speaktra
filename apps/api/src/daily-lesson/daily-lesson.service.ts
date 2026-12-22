@@ -400,7 +400,6 @@ export class DailyLessonService {
     };
   }
 
-  /** Attach this user's per-module completion state to a lesson response. */
   async withCompletion(
     userId: string,
     lesson: DailyLessonDocument,

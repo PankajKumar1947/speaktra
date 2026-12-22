@@ -5,12 +5,7 @@ import { BaseDocument } from 'src/common/types/base-document.type';
 
 export type LessonCompletionDocument = BaseDocument<LessonCompletion>;
 
-/**
- * Completion of a generated lesson is per-user and per-module: the
- * DailyLesson itself is shared by everyone in a domain/level, so the
- * "done" state lives here. A row existing means that module is completed;
- * un-marking deletes the row.
- */
+// DailyLesson is shared across users, so completion lives here per user/module; a row means completed.
 @Schema({ timestamps: true })
 export class LessonCompletion {
   @Prop({

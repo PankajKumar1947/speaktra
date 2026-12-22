@@ -13,6 +13,7 @@ import { UsersService } from './users.service';
 import { Role } from '@repo/schema';
 import { CreateUserDto } from './dto/create-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
+import { UpdateProfileDto } from './dto/update-profile.dto';
 import { CompleteOnboardingDto } from './dto/complete-onboarding.dto';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { RolesGuard } from 'src/auth/roles.guard';
@@ -44,9 +45,12 @@ export class UsersController {
   @Patch('me')
   @UseGuards(AuthGuard)
   @ApiBearerAuth('JWT-auth')
-  updateMe(@Body() updateUserDto: UpdateUserDto, @Req() req: Request) {
+  updateMe(@Body() updateProfileDto: UpdateProfileDto, @Req() req: Request) {
     const userId = req.user?.sub as string;
-    return this.usersService.update(userId, updateUserDto);
+    return this.usersService.update(
+      userId,
+      updateProfileDto as unknown as UpdateUserDto,
+    );
   }
 
   @Get()
