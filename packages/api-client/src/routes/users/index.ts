@@ -1,4 +1,10 @@
-import { CreateUser, UpdateUser, User, CompleteOnboarding } from "@repo/schema";
+import {
+  CreateUser,
+  UpdateUser,
+  UpdateProfile,
+  User,
+  CompleteOnboarding,
+} from "@repo/schema";
 import { userQueries } from "../../react-queries/users";
 import { apiClient } from "../../services/axios";
 
@@ -35,7 +41,7 @@ export const getMe = async (): Promise<User> => {
   return res.data;
 };
 
-export const updateMe = async (data: UpdateUser): Promise<User> => {
+export const updateMe = async (data: UpdateProfile): Promise<User> => {
   const res = await apiClient.patch(userQueries.updateMe.endpoint, data);
   return res.data;
 };

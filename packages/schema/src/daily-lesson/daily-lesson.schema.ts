@@ -2,7 +2,6 @@ import { z } from "zod";
 import { LevelEnum } from "../common/common.enum";
 import { DomainEnum } from "../domain/domain.schema";
 
-/** A completable section of a generated daily lesson. */
 export enum LessonModule {
   VOCABULARY = "vocabulary",
   SENTENCES = "sentences",
