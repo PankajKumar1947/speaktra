@@ -6,6 +6,11 @@ import {
   LessonCompletion,
   LessonCompletionDocument,
 } from './entities/lesson-completion.entity';
+import { DailyLessonDocument } from './entities/daily-lesson.entity';
+
+export type PopulatedLessonCompletion = LessonCompletionDocument & {
+  dailyLesson: DailyLessonDocument;
+};
 
 @Injectable()
 export class LessonCompletionRepository {
@@ -21,6 +26,14 @@ export class LessonCompletionRepository {
     return this.lessonCompletionModel
       .find({ user: userId, dailyLesson: dailyLessonId })
       .exec();
+  }
+
+  async findAllForUser(userId: string): Promise<PopulatedLessonCompletion[]> {
+    return this.lessonCompletionModel
+      .find({ user: userId })
+      .populate('dailyLesson')
+      .sort({ createdAt: -1 })
+      .exec() as unknown as Promise<PopulatedLessonCompletion[]>;
   }
 
   async markCompleted(

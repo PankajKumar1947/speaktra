@@ -453,6 +453,91 @@ export class DailyLessonService {
     return this.buildCompletion(lesson, completions);
   }
 
+  async getCompletionHistory(userId: string) {
+    const user = await this.usersService.findOne(userId);
+    if (!user) {
+      throw new NotFoundException('User not found');
+    }
+
+    const completions =
+      await this.lessonCompletionRepository.findAllForUser(userId);
+
+    const byLesson = new Map<string, LessonCompletionDocument[]>();
+    const lessonById = new Map<string, DailyLessonDocument>();
+    for (const completion of completions) {
+      const lesson = completion.dailyLesson as DailyLessonDocument | null;
+      if (!lesson?._id) continue;
+      const lessonId = lesson._id.toString();
+      lessonById.set(lessonId, lesson);
+      const group = byLesson.get(lessonId) ?? [];
+      group.push(completion);
+      byLesson.set(lessonId, group);
+    }
+
+    const createdAt = new Date(user.createdAt);
+    const history = [...lessonById.values()]
+      .map((lesson) => {
+        const lessonCompletions = byLesson.get(
+          lesson._id.toString(),
+        ) as LessonCompletionDocument[];
+        const completion = this.buildCompletion(lesson, lessonCompletions);
+        const lessonDate = new Date(createdAt);
+        lessonDate.setDate(lessonDate.getDate() + lesson.sequenceNumber - 1);
+        const lastCompletedAt = lessonCompletions.reduce<Date | null>(
+          (latest, c) =>
+            !latest || c.createdAt > latest ? c.createdAt : latest,
+          null,
+        );
+        // On time = completed on (or before) the lesson's own calendar day.
+        const timelinessFor = (
+          completedAt: Date | null,
+        ): 'on-time' | 'late' | null => {
+          if (!completedAt) return null;
+          return this.toDayNumber(completedAt) <= this.toDayNumber(lessonDate)
+            ? 'on-time'
+            : 'late';
+        };
+        const modules = Object.fromEntries(
+          Object.values(LessonModule).map((module) => [
+            module,
+            {
+              ...completion.modules[module],
+              timeliness: timelinessFor(completion.modules[module].completedAt),
+            },
+          ]),
+        ) as unknown as typeof completion.modules;
+        return {
+          ...completion,
+          modules,
+          sequenceNumber: lesson.sequenceNumber,
+          domain: lesson.domain,
+          level: lesson.level,
+          theme: lesson.theme,
+          lessonDate,
+          lastCompletedAt,
+          timeliness: timelinessFor(lastCompletedAt),
+          contentCounts: {
+            vocabularies: lesson.vocabularies?.length ?? 0,
+            sentences: lesson.sentences?.length ?? 0,
+            articles: lesson.articles?.length ?? 0,
+          },
+        };
+      })
+      .sort((a, b) => b.sequenceNumber - a.sequenceNumber);
+
+    return {
+      stats: {
+        lessonsStarted: history.length,
+        lessonsCompleted: history.filter((h) => h.isCompleted).length,
+        modulesCompleted: history.reduce(
+          (total, h) => total + h.completedModules.length,
+          0,
+        ),
+      },
+      history,
+    };
+  }
+
   async setLessonModuleCompletion(
     userId: string,
     dailyLessonId: string,

@@ -71,6 +71,21 @@ export class DailyLessonController {
     return this.dailyLessonService.getDailyLessonForUser(userId, date);
   }
 
+  @Get('user/completion-history')
+  @UseGuards(AuthGuard)
+  @ApiBearerAuth('JWT-auth')
+  @ApiOperation({
+    summary:
+      "Get this user's completed-lesson history (per-module, newest first)",
+  })
+  async getCompletionHistory(@Req() req: AuthenticatedRequest) {
+    const userId = req.user?.sub;
+    if (!userId) {
+      throw new UnauthorizedException('User not authenticated');
+    }
+    return this.dailyLessonService.getCompletionHistory(userId);
+  }
+
   @Get('sequence')
   @UseGuards(AuthGuard)
   @ApiBearerAuth('JWT-auth')
