@@ -1,6 +1,7 @@
-import { BookOpen, Volume2 } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DifficultyBadge } from "@/components/common/difficulty-badge";
+import { PronounceButton } from "@/components/common/pronounce-button";
 
 interface VocabularyCardProps {
   word: string;
@@ -71,10 +72,7 @@ export function VocabularyCard({
         </div>
 
         <div className="mt-4 pt-4 border-t border-border flex justify-end">
-          <button className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline cursor-pointer">
-            <Volume2 className="size-4" />
-            Pronounce
-          </button>
+          <PronounceButton text={word} />
         </div>
       </div>
     </div>

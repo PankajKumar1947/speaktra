@@ -4,10 +4,10 @@ import {
   ArrowRightLeft,
   ArrowRight,
   MapPin,
-  Volume2,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { DifficultyBadge } from "../../../../components/common/difficulty-badge";
+import { PronounceButton } from "@/components/common/pronounce-button";
 
 interface SentenceCardProps {
   sentence: string;
@@ -88,10 +88,7 @@ export function SentenceCard({
 
         <div className="pt-4 border-t border-border flex items-center justify-between">
           <DifficultyBadge difficulty={difficulty} />
-          <button className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline cursor-pointer">
-            <Volume2 className="size-4" />
-            Pronounce
-          </button>
+          <PronounceButton text={sentence} />
         </div>
       </div>
     </div>
